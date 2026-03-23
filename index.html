@@ -1,0 +1,474 @@
+Here is a complete React application that demonstrates class-based components, state management, lifecycle methods, and a time interval counter as requested.
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React State Checkpoint | Class Component & Lifecycle</title>
+    <!-- Bootstrap CSS for styling -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Roboto', sans-serif;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        
+        /* Main container styling */
+        .app-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* Card styling */
+        .profile-card {
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        .profile-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Profile image styling */
+        .profile-img-wrapper {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .profile-img {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+        
+        .profile-img:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Timer badge styling */
+        .timer-badge {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 12px 24px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            font-weight: bold;
+            border: 2px solid #fbbf24;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            }
+            50% {
+                box-shadow: 0 5px 30px rgba(251, 191, 36, 0.4);
+            }
+        }
+        
+        .timer-badge i {
+            color: #f59e0b;
+            margin-right: 8px;
+        }
+        
+        .timer-badge span {
+            color: #1f2937;
+            font-size: 1.1rem;
+            font-family: monospace;
+            font-weight: 700;
+        }
+        
+        /* Button styling */
+        .toggle-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            padding: 12px 32px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .toggle-btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Info styling */
+        .info-section {
+            padding: 2rem;
+        }
+        
+        .full-name {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        
+        .profession-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+        
+        .bio-text {
+            color: #4b5563;
+            line-height: 1.7;
+            font-size: 1rem;
+            margin-top: 1rem;
+        }
+        
+        /* Social links styling */
+        .social-links {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 2px solid #e5e7eb;
+        }
+        
+        .social-icon {
+            color: #667eea;
+            transition: color 0.3s ease;
+            font-size: 1.3rem;
+        }
+        
+        .social-icon:hover {
+            color: #764ba2;
+        }
+        
+        /* Empty state styling */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .timer-badge {
+                top: 10px;
+                right: 10px;
+                padding: 8px 16px;
+            }
+            
+            .timer-badge span {
+                font-size: 0.9rem;
+            }
+            
+            .full-name {
+                font-size: 1.5rem;
+            }
+            
+            .profile-img {
+                width: 150px;
+                height: 150px;
+            }
+        }
+        
+        /* Animation for profile appearance */
+        .profile-enter {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- Load React and ReactDOM -->
+    <script src="https://unpkg.com/react@18.2.0/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        // ============================================================
+        // React State Checkpoint - Class Component with State & Lifecycle
+        // ============================================================
+        // Requirements:
+        // 1. Transform App.js into class-based component
+        // 2. Implement state with Person object (fullName, bio, imgSrc, profession) and shows boolean
+        // 3. Add button to toggle shows state
+        // 4. When shows is true, display person's profile
+        // 5. Create field showing time interval since component mounted using setInterval (componentDidMount)
+        // ============================================================
+
+        // App Component - Class-based component
+        class App extends React.Component {
+            constructor(props) {
+                super(props);
+                
+                // Initial state with Person object and shows boolean
+                this.state = {
+                    person: {
+                        fullName: "Emma Rodriguez",
+                        bio: "Award-winning software architect, React expert, and tech educator with over 8 years of experience in building scalable web applications. Passionate about creating beautiful, performant user interfaces and mentoring the next generation of developers. Speaker at international tech conferences and open-source contributor.",
+                        imgSrc: "https://randomuser.me/api/portraits/women/68.jpg", // Professional woman portrait
+                        profession: "Senior React Developer & Tech Speaker"
+                    },
+                    shows: false,  // Controls profile visibility
+                    mountedTime: null,  // Will store the timestamp when component mounted
+                    elapsedTime: 0  // Elapsed time in seconds since mount
+                };
+                
+                // Bind methods to this context
+                this.toggleProfile = this.toggleProfile.bind(this);
+            }
+            
+            // Lifecycle method - component mounted
+            componentDidMount() {
+                // Store the mount timestamp
+                const mountTimestamp = new Date();
+                
+                this.setState({
+                    mountedTime: mountTimestamp
+                });
+                
+                // Set up interval to update elapsed time every second
+                // This shows the time interval since component was mounted
+                this.intervalId = setInterval(() => {
+                    if (this.state.mountedTime) {
+                        const now = new Date();
+                        const elapsedSeconds = Math.floor((now - this.state.mountedTime) / 1000);
+                        this.setState({
+                            elapsedTime: elapsedSeconds
+                        });
+                    }
+                }, 1000);
+            }
+            
+            // Lifecycle method - component will unmount (cleanup)
+            componentWillUnmount() {
+                // Clear interval to prevent memory leaks
+                if (this.intervalId) {
+                    clearInterval(this.intervalId);
+                }
+            }
+            
+            // Method to toggle the shows state
+            toggleProfile() {
+                this.setState((prevState) => ({
+                    shows: !prevState.shows
+                }));
+            }
+            
+            // Helper method to format elapsed time
+            formatElapsedTime(seconds) {
+                const hours = Math.floor(seconds / 3600);
+                const minutes = Math.floor((seconds % 3600) / 60);
+                const secs = seconds % 60;
+                
+                if (hours > 0) {
+                    return `${hours}h ${minutes}m ${secs}s`;
+                } else if (minutes > 0) {
+                    return `${minutes}m ${secs}s`;
+                } else {
+                    return `${secs}s`;
+                }
+            }
+            
+            render() {
+                const { person, shows, elapsedTime } = this.state;
+                
+                return (
+                    <div className="app-container">
+                        {/* Timer Display - Shows time since component mounted */}
+                        <div className="timer-badge">
+                            <i className="fas fa-clock"></i>
+                            <span>Mounted: {this.formatElapsedTime(elapsedTime)} ago</span>
+                        </div>
+                        
+                        <div className="text-center mb-4">
+                            <h1 className="text-white mb-2" style={{ fontWeight: '700', textShadow: '2px 2px 4px rgba(0,0,0,0.2)' }}>
+                                <i className="fas fa-user-circle me-3"></i>
+                                React State Checkpoint
+                            </h1>
+                            <p className="text-white-50">Class Component | State Management | Lifecycle Methods</p>
+                        </div>
+                        
+                        {/* Toggle Button */}
+                        <div className="text-center mb-4">
+                            <button 
+                                onClick={this.toggleProfile}
+                                className="btn toggle-btn text-white"
+                            >
+                                <i className={`fas ${shows ? 'fa-eye-slash' : 'fa-eye'} me-2`}></i>
+                                {shows ? 'Hide Profile' : 'Show Profile'}
+                            </button>
+                        </div>
+                        
+                        {/* Conditional rendering of profile based on shows state */}
+                        {shows ? (
+                            <div className="profile-card profile-enter">
+                                {/* Profile Image Section */}
+                                <div className="profile-img-wrapper">
+                                    <img 
+                                        src={person.imgSrc} 
+                                        alt={person.fullName}
+                                        className="profile-img"
+                                        onError={(e) => {
+                                            e.target.src = "https://via.placeholder.com/200x200?text=Profile+Image";
+                                        }}
+                                    />
+                                </div>
+                                
+                                {/* Profile Information Section */}
+                                <div className="info-section">
+                                    <h2 className="full-name">
+                                        <i className="fas fa-user me-2"></i>
+                                        {person.fullName}
+                                    </h2>
+                                    
+                                    <div className="profession-badge">
+                                        <i className="fas fa-briefcase me-2"></i>
+                                        {person.profession}
+                                    </div>
+                                    
+                                    <div className="bio-text">
+                                        <i className="fas fa-quote-left me-2" style={{ color: '#667eea', opacity: 0.6 }}></i>
+                                        {person.bio}
+                                    </div>
+                                    
+                                    {/* Additional creative details */}
+                                    <div className="social-links">
+                                        <div className="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <span className="me-3">
+                                                    <i className="fab fa-github social-icon me-1"></i>
+                                                    <small className="text-muted">@emmarodriguez</small>
+                                                </span>
+                                                <span>
+                                                    <i className="fab fa-linkedin social-icon me-1"></i>
+                                                    <small className="text-muted">emma-rodriguez</small>
+                                                </span>
+                                            </div>
+                                            <div>
+                                                <span className="badge bg-light text-dark">
+                                                    <i className="fas fa-calendar-alt me-1"></i>
+                                                    Member since 2024
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="empty-state">
+                                <i className="fas fa-user-secret"></i>
+                                <h3 className="text-muted">No Profile to Display</h3>
+                                <p className="text-muted">Click the button above to show the person's profile</p>
+                                <div className="mt-3">
+                                    <span className="badge bg-secondary me-2">
+                                        <i className="fas fa-info-circle me-1"></i>Full Name
+                                    </span>
+                                    <span className="badge bg-secondary me-2">
+                                        <i className="fas fa-info-circle me-1"></i>Bio
+                                    </span>
+                                    <span className="badge bg-secondary me-2">
+                                        <i className="fas fa-info-circle me-1"></i>Profession
+                                    </span>
+                                    <span className="badge bg-secondary">
+                                        <i className="fas fa-info-circle me-1"></i>Image
+                                    </span>
+                                </div>
+                            </div>
+                        )}
+                        
+                        {/* Additional info: Shows the current state values (for debugging/learning) */}
+                        <div className="mt-4 text-center">
+                            <small className="text-white-50">
+                                <i className="fas fa-code me-1"></i>
+                                Current State: shows = {shows ? 'true' : 'false'} | 
+                                Mounted {this.formatElapsedTime(elapsedTime)} ago
+                            </small>
+                        </div>
+                        
+                        {/* Footer note */}
+                        <footer className="mt-5 text-center text-white-50">
+                            <hr className="bg-white-50" />
+                            <p>
+                                <i className="fas fa-sync-alt me-2"></i>
+                                Timer updates every second using setInterval in componentDidMount
+                                <br />
+                                <small>Class-based component with lifecycle methods | State toggling with button</small>
+                            </p>
+                        </footer>
+                    </div>
+                );
+            }
+        }
+        
+        // Render the App component
+        ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+</body>
+</html>
+```
